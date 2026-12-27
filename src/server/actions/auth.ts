@@ -1,11 +1,19 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { createSession, destroySession } from "@/server/auth/session";
 import { verifyPassword } from "@/server/auth/password";
 import { getStore } from "@/server/store";
 import { failure, fromThrown, text, type ActionResult } from "@/server/actions/result";
+
+/** On app.<domain> the dashboard is the root, so the /app prefix is dropped. */
+async function dashboardPath(path: string): Promise<string> {
+  const host = (await headers()).get("host")?.toLowerCase() ?? "";
+  const suffix = path === "/" ? "" : path;
+  return host.startsWith("app.") ? suffix || "/" : `/app${suffix}`;
+}
 
 /**
  * Sign in.
@@ -64,10 +72,10 @@ export async function signIn(
     return fromThrown(error, "Could not sign you in. Try again in a moment.");
   }
 
-  redirect("/app");
+  redirect(await dashboardPath("/"));
 }
 
 export async function signOut(): Promise<void> {
   await destroySession();
-  redirect("/app/sign-in");
+  redirect(await dashboardPath("/sign-in"));
 }

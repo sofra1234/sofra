@@ -1,11 +1,24 @@
 import "server-only";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { can, type Permission } from "@/domain/tenancy/types";
 import { readSession, type Session } from "@/server/auth/session";
 import { getStore } from "@/server/store";
 import type { Branch, Restaurant } from "@/domain/tenancy/types";
+
+/**
+ * Where to send someone who is not signed in.
+ *
+ * On the app subdomain the dashboard is already at the root, so sending
+ * them to /app/sign-in would give app.sofra.jo/app/sign-in — it works,
+ * because middleware leaves /app paths alone, but it reads as a mistake.
+ */
+async function signInPath(): Promise<string> {
+  const host = (await headers()).get("host")?.toLowerCase() ?? "";
+  return host.startsWith("app.") ? "/sign-in" : "/app/sign-in";
+}
 
 /**
  * Guards.
@@ -28,7 +41,7 @@ export async function requireSession(): Promise<DashboardContext> {
   const session = await readSession();
 
   if (!session) {
-    redirect("/app/sign-in");
+    redirect(await signInPath());
   }
 
   const store = await getStore();
@@ -37,7 +50,7 @@ export async function requireSession(): Promise<DashboardContext> {
   if (!restaurant) {
     // The account outlived its restaurant. Treat it as signed out rather
     // than rendering a dashboard with nothing behind it.
-    redirect("/app/sign-in");
+    redirect(await signInPath());
   }
 
   const all = await store.listBranches(restaurant.id);
@@ -47,7 +60,7 @@ export async function requireSession(): Promise<DashboardContext> {
   const account = await store.getStaffAccount(session.accountId);
 
   if (!account || account.restaurantId !== restaurant.id) {
-    redirect("/app/sign-in");
+    redirect(await signInPath());
   }
 
   const branches =
