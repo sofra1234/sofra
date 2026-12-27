@@ -38,7 +38,7 @@ jobs:
         # GitHub Pages serves files; it cannot run sessions, server actions
         # or a database. The dashboard is removed before the export rather
         # than shipped as a sign-in page that can never sign anyone in.
-        run: rm -rf "src/app/app"
+        run: rm -rf "src/app/app" "src/app/style"
 
       - name: Build static export
         env:
