@@ -42,7 +42,7 @@ function AddCategoryForm({ branch }: { branch: Branch }) {
   const [result, action] = useActionState(createCategory, idle);
 
   return (
-    <form action={action} className="rounded-card border border-line bg-surface p-6">
+    <form action={action} className="border-2 border-brand-sand bg-surface p-6">
       <h2 className="flex items-center gap-2.5 font-display text-lg text-brand-forest">
         <span aria-hidden className="h-4 w-1 rounded-full bg-brand-saffron" />
         Add a section
@@ -81,7 +81,7 @@ function AddItemForm({
   const [result, action] = useActionState(createItem, idle);
 
   return (
-    <form action={action} className="rounded-card border border-line bg-surface p-6">
+    <form action={action} className="border-2 border-brand-sand bg-surface p-6">
       <h2 className="flex items-center gap-2.5 font-display text-lg text-brand-forest">
         <span aria-hidden className="h-4 w-1 rounded-full bg-brand-saffron" />
         Add a dish
@@ -103,7 +103,7 @@ function AddItemForm({
             id="new-item-category"
             name="categoryId"
             required
-            className="mt-1.5 w-full rounded-button border border-line bg-surface px-3 py-2.5 text-base text-ink"
+            className="mt-1.5 w-full border-2 border-brand-sand bg-surface px-3 py-2.5 text-base text-ink"
           >
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
@@ -163,7 +163,7 @@ function ItemRow({
   );
 
   return (
-    <li className="dash-row border-t border-line first:border-t-0">
+    <li className="dash-row border-t-2 border-brand-sand first:border-t-0">
       {editing ? (
         <form
           action={save}
@@ -204,7 +204,7 @@ function ItemRow({
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="min-h-tap text-sm text-ink-muted underline underline-offset-4"
+              className="inline-flex min-h-tap items-center border-2 border-brand-sand px-4 text-sm font-semibold text-ink-muted transition-colors hover:border-brand-forest hover:text-brand-forest"
             >
               Cancel
             </button>
@@ -245,7 +245,7 @@ function ItemRow({
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="text-sm text-brand-forest underline underline-offset-4 hover:text-brand-olive"
+              className="inline-flex min-h-tap items-center border-2 border-brand-sand px-4 text-sm font-semibold text-brand-forest transition-colors hover:border-brand-forest"
             >
               Edit
             </button>
@@ -295,7 +295,7 @@ function CategoryBlock({
   const [result, remove] = useActionState(deleteCategory, idle);
 
   return (
-    <section className="dash-enter overflow-hidden rounded-card border border-line bg-surface">
+    <section className="dash-enter overflow-hidden border-2 border-brand-sand bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-brand-limestone/40 px-5 py-4">
         <h3 className="flex items-center gap-2.5 font-display text-lg text-brand-forest">
           <span aria-hidden className="h-4 w-1 rounded-full bg-brand-saffron" />
@@ -356,7 +356,7 @@ export function MenuManager({ branch, categories, items, currency, decimals }: P
             decimals={decimals}
           />
         ) : (
-          <p className="rounded-card border border-dashed border-brand-sand bg-surface/60 p-6 text-sm text-ink-muted">
+          <p className="border border-dashed border-brand-sand bg-surface/60 p-6 text-sm text-ink-muted">
             Add a section first — Mezze, Grill, Drinks — and then you can add dishes to
             it.
           </p>

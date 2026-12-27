@@ -47,7 +47,7 @@ function RoleSelect({
       id={id}
       name={name}
       defaultValue={defaultValue}
-      className="min-h-tap rounded-button border border-line bg-surface px-3 py-2 text-sm text-brand-forest"
+      className="min-h-tap border-2 border-brand-sand bg-surface px-3 py-2 text-sm text-brand-forest"
     >
       {Object.entries(roleDescriptions).map(([role, description]) => (
         <option key={role} value={role}>
@@ -62,7 +62,7 @@ function AddMemberForm({ branches }: { branches: readonly Branch[] }) {
   const [result, action] = useActionState(createStaffAccount, idle);
 
   return (
-    <form action={action} className="rounded-card border border-line bg-surface p-6">
+    <form action={action} className="border-2 border-brand-sand bg-surface p-6">
       <h2 className="flex items-center gap-2.5 font-display text-lg text-brand-forest">
         <span aria-hidden className="h-4 w-1 rounded-full bg-brand-saffron" />
         Add someone
@@ -141,7 +141,7 @@ function MemberRow({
   );
 
   return (
-    <li className="dash-row border-t border-line first:border-t-0">
+    <li className="dash-row border-t-2 border-brand-sand first:border-t-0">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
         <div className="min-w-[12rem] flex-1">
           <p className="font-medium text-brand-forest">
@@ -183,7 +183,7 @@ function MemberRow({
           <button
             type="button"
             onClick={() => setResetting((open) => !open)}
-            className="text-sm text-brand-forest underline underline-offset-4 hover:text-brand-olive"
+            className="inline-flex min-h-tap items-center border-2 border-brand-sand px-4 text-sm font-semibold text-brand-forest transition-colors hover:border-brand-forest"
           >
             {resetting ? "Cancel" : "Change password"}
           </button>
@@ -207,7 +207,7 @@ function MemberRow({
         <form
           action={resetPassword}
           onSubmit={() => setResetting(false)}
-          className="flex flex-wrap items-end gap-3 border-t border-line bg-brand-limestone/30 px-5 py-4"
+          className="flex flex-wrap items-end gap-3 border-t-2 border-brand-sand bg-brand-limestone/30 px-5 py-4"
         >
           <input type="hidden" name="id" value={account.id} />
           <Field
@@ -243,7 +243,7 @@ export function TeamManager({
     <div className="space-y-6">
       <AddMemberForm branches={branches} />
 
-      <ul className="dash-enter overflow-hidden rounded-card border border-line bg-surface">
+      <ul className="dash-enter overflow-hidden border-2 border-brand-sand bg-surface">
         {accounts.map((account) => (
           <MemberRow
             key={account.id}

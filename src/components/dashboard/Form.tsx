@@ -10,6 +10,11 @@ import type { ActionResult } from "@/server/actions/result";
  * Deliberately plain. This is a tool somebody uses at the end of a shift,
  * standing up, on a tablet with one hand — so the controls are large, the
  * labels are always visible rather than floating, and nothing animates.
+ *
+ * Square corners and a two-pixel border throughout. Anything you can
+ * press looks pressable from across the room; anything that only shows
+ * you something does not. The old version leaned on underlined text for
+ * destructive actions, which is the opposite of that.
  */
 
 export function SubmitButton({
@@ -27,17 +32,18 @@ export function SubmitButton({
   const { pending } = useFormStatus();
 
   const styles = {
-    primary: "bg-brand-forest text-brand-ivory hover:opacity-90",
+    primary:
+      "border-2 border-brand-forest bg-brand-forest text-brand-ivory hover:bg-brand-olive hover:border-brand-olive",
     secondary:
-      "border border-line bg-surface text-brand-forest hover:bg-brand-limestone",
-    danger: "border border-critical/40 bg-surface text-critical hover:bg-critical/5",
-    quiet: "text-ink-muted hover:text-brand-forest underline underline-offset-4",
+      "border-2 border-brand-forest bg-surface text-brand-forest hover:bg-brand-forest hover:text-brand-ivory",
+    danger:
+      "border-2 border-critical bg-surface text-critical hover:bg-critical hover:text-brand-ivory",
+    quiet:
+      "border-2 border-brand-sand bg-surface text-ink-muted hover:border-brand-forest hover:text-brand-forest",
   }[variant];
 
   const base =
-    variant === "quiet"
-      ? "text-sm"
-      : "inline-flex min-h-tap items-center justify-center rounded-button px-4 py-2.5 text-sm font-medium";
+    "inline-flex min-h-tap items-center justify-center px-4 py-2.5 text-sm font-semibold";
 
   return (
     <button
@@ -51,7 +57,7 @@ export function SubmitButton({
           event.preventDefault();
         }
       }}
-      className={`${base} ${styles} transition-opacity disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`${base} ${styles} transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
       {children}
     </button>
@@ -106,7 +112,7 @@ export function Field({
         inputMode={inputMode}
         min={min}
         max={max}
-        className="mt-1.5 w-full rounded-button border border-line bg-surface px-3 py-2.5 text-base text-ink transition-colors placeholder:text-ink-subtle focus:border-brand-forest"
+        className="mt-1.5 min-h-tap w-full border-2 border-brand-sand bg-surface px-3 py-2.5 text-base text-ink transition-colors placeholder:text-ink-subtle focus:border-brand-forest focus:outline-none"
       />
       {hint ? <p className="mt-1.5 text-xs text-ink-subtle">{hint}</p> : null}
     </div>
@@ -125,7 +131,9 @@ export function ActionMessage({ result }: { result: ActionResult }) {
     <p
       role="status"
       aria-live="polite"
-      className={`text-sm ${isError ? "text-critical" : "text-positive"}`}
+      className={`border-s-4 ps-3 text-sm font-medium ${
+        isError ? "border-critical text-critical" : "border-positive text-positive"
+      }`}
     >
       {result.status === "error" ? result.message : (result.message ?? "Saved.")}
     </p>

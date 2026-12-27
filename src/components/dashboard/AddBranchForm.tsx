@@ -10,7 +10,7 @@ export function AddBranchForm() {
   const [result, action] = useActionState(createBranch, idle);
 
   return (
-    <form action={action} className="rounded-card border border-line bg-surface p-6">
+    <form action={action} className="border-2 border-brand-sand bg-surface p-6">
       <h3 className="flex items-center gap-2.5 font-display text-lg text-brand-forest">
         <span aria-hidden className="h-4 w-1 rounded-full bg-brand-saffron" />
         Add a branch

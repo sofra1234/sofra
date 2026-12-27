@@ -37,7 +37,7 @@ export default async function SettingsPage() {
         </p>
       </header>
 
-      <section className="dash-enter overflow-hidden rounded-card border border-line bg-surface p-6">
+      <section className="dash-enter overflow-hidden border-2 border-brand-sand bg-surface p-6">
         <h2 className="flex items-center gap-2.5 font-display text-lg text-brand-forest">
           <span aria-hidden className="h-4 w-1 rounded-full bg-brand-saffron" />
           Your account
@@ -79,11 +79,11 @@ export default async function SettingsPage() {
       <section>
         <h2 className="font-display text-xl text-brand-forest">Branches</h2>
 
-        <ul className="mt-4 overflow-hidden rounded-card border border-line bg-surface">
+        <ul className="mt-4 overflow-hidden border-2 border-brand-sand bg-surface">
           {branches.map((branch) => (
             <li
               key={branch.id}
-              className="dash-row flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-4 first:border-t-0"
+              className="dash-row flex flex-wrap items-center justify-between gap-4 border-t-2 border-brand-sand px-5 py-4 first:border-t-0"
             >
               <div>
                 <p className="font-medium text-brand-forest">

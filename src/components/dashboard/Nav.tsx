@@ -6,9 +6,15 @@ import { usePathname } from "next/navigation";
 /**
  * The dashboard's own navigation.
  *
- * A client component purely so it can mark the page you are on. Everything
- * about what each person is allowed to see is decided on the server and
- * arrives here as a finished list — this never filters by role itself.
+ * A column on a wide screen and a scrolling row on a narrow one, from a
+ * single list — two copies would drift apart the first time a page is
+ * added. A client component purely so it can mark the page you are on:
+ * what each role may see is decided on the server and arrives here as a
+ * finished list.
+ *
+ * Every item is a large target with a solid block behind the current one.
+ * Underlines and tinted text are too quiet for a screen somebody uses at
+ * arm's length while doing something else.
  */
 export type NavItem = { label: string; href: string };
 
@@ -16,11 +22,11 @@ export function DashboardNav({ items }: { items: readonly NavItem[] }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Dashboard" className="overflow-x-auto border-t border-brand-olive/50">
-      <ul className="mx-auto flex w-max max-w-content gap-7 px-gutter py-3 md:w-full">
+    <nav aria-label="Dashboard" className="overflow-x-auto lg:overflow-visible">
+      <ul className="flex w-max gap-0 lg:w-full lg:flex-col">
         {items.map((item) => {
           // /app matches only itself; every other item matches its subtree,
-          // so /app/tables/print still highlights "Tables & codes".
+          // so /app/tables/print still marks "Tables".
           const active =
             item.href === "/app"
               ? pathname === "/app"
@@ -31,10 +37,10 @@ export function DashboardNav({ items }: { items: readonly NavItem[] }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative whitespace-nowrap text-sm transition-colors ${
+                className={`flex min-h-tap items-center whitespace-nowrap border-s-4 px-5 py-3 text-base transition-colors ${
                   active
-                    ? "dash-nav-active font-medium text-brand-ivory"
-                    : "text-brand-ivory/65 hover:text-brand-ivory"
+                    ? "border-brand-saffron bg-white/10 font-semibold text-brand-ivory"
+                    : "border-transparent text-brand-sage hover:bg-white/5 hover:text-brand-ivory"
                 }`}
               >
                 {item.label}

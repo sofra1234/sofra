@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 
+import { CopyLink } from "@/components/dashboard/CopyLink";
 import { ActionMessage, Field, SubmitButton } from "@/components/dashboard/Form";
 import type { Branch, DiningTable } from "@/domain/tenancy/types";
 import {
@@ -28,7 +29,7 @@ function AddTableForm({ branch }: { branch: Branch }) {
   return (
     <form
       action={action}
-      className="rounded-card border border-line bg-surface p-6"
+      className="border-2 border-brand-sand bg-surface p-6"
     >
       <h2 className="flex items-center gap-2.5 font-display text-lg text-brand-forest">
         <span aria-hidden className="h-4 w-1 rounded-full bg-brand-saffron" />
@@ -72,7 +73,7 @@ function TableRow({ table, guestUrl }: { table: DiningTable; guestUrl: string })
   );
 
   return (
-    <li className="dash-row border-t border-line first:border-t-0">
+    <li className="dash-row border-t-2 border-brand-sand first:border-t-0">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
         {editing ? (
           <form
@@ -102,7 +103,7 @@ function TableRow({ table, guestUrl }: { table: DiningTable; guestUrl: string })
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="min-h-tap px-2 text-sm text-ink-muted underline underline-offset-4"
+              className="min-h-tap border-2 border-brand-sand px-4 text-sm font-semibold text-ink-muted transition-colors hover:border-brand-forest hover:text-brand-forest"
             >
               Cancel
             </button>
@@ -112,15 +113,15 @@ function TableRow({ table, guestUrl }: { table: DiningTable; guestUrl: string })
             <div className="flex min-w-[8rem] flex-1 items-start gap-3">
               <span
                 aria-hidden
-                className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                  table.active ? "bg-brand-saffron" : "bg-brand-sand"
+                className={`mt-1 h-3 w-3 shrink-0 ${
+                  table.active ? "bg-positive" : "bg-critical"
                 }`}
               />
               <div>
-              <p className="font-medium text-brand-forest">
+              <p className="text-base font-semibold text-brand-forest">
                 {table.label}
                 {table.active ? null : (
-                  <span className="ms-2 rounded-full bg-critical/10 px-2 py-0.5 text-xs font-normal text-critical">
+                  <span className="ms-2 bg-critical px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-brand-ivory">
                     Closed
                   </span>
                 )}
@@ -131,19 +132,13 @@ function TableRow({ table, guestUrl }: { table: DiningTable; guestUrl: string })
               </div>
             </div>
 
-            <code
-              dir="ltr"
-              className="max-w-full truncate rounded border border-brand-sand/60 bg-brand-limestone/70 px-2 py-1 text-xs text-ink-muted"
-              title={guestUrl}
-            >
-              {guestUrl}
-            </code>
+            <CopyLink url={guestUrl} />
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="text-sm text-brand-forest underline underline-offset-4 hover:text-brand-olive"
+                className="inline-flex min-h-tap items-center border-2 border-brand-sand px-4 text-sm font-semibold text-brand-forest transition-colors hover:border-brand-forest"
               >
                 Edit
               </button>
@@ -169,9 +164,8 @@ function TableRow({ table, guestUrl }: { table: DiningTable; guestUrl: string })
               <form action={remove}>
                 <input type="hidden" name="id" value={table.id} />
                 <SubmitButton
-                  variant="quiet"
+                  variant="danger"
                   confirm={`Remove table ${table.label}? This cannot be undone.`}
-                  className="text-critical hover:text-critical"
                 >
                   Remove
                 </SubmitButton>
@@ -204,11 +198,11 @@ export function TablesManager({
       <AddTableForm branch={branch} />
 
       {tables.length === 0 ? (
-        <p className="rounded-card border border-dashed border-brand-sand bg-surface/60 p-8 text-center text-sm text-ink-muted">
+        <p className="border-2 border-dashed border-brand-sand bg-surface/60 p-8 text-center text-sm text-ink-muted">
           No tables in {branch.name} yet. Add the first one above.
         </p>
       ) : (
-        <ul className="dash-enter overflow-hidden rounded-card border border-line bg-surface">
+        <ul className="dash-enter border-2 border-brand-sand bg-surface">
           {tables.map((table) => (
             <TableRow
               key={table.id}

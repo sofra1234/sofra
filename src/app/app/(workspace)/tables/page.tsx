@@ -36,7 +36,7 @@ export default async function TablesPage({
           <BranchSwitcher branches={context.branches} current={branch} />
           <Link
             href={`/app/tables/print?branch=${branch.id}`}
-            className="inline-flex min-h-tap items-center rounded-button border border-line bg-surface px-4 py-2.5 text-sm font-medium text-brand-forest transition-colors hover:bg-brand-limestone"
+            className="inline-flex min-h-tap items-center border-2 border-brand-sand bg-surface px-4 py-2.5 text-sm font-medium text-brand-forest transition-colors hover:bg-brand-limestone"
           >
             Print the cards
           </Link>

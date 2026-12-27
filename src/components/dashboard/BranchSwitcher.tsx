@@ -43,7 +43,7 @@ export function BranchSwitcher({
           next.set("branch", event.target.value);
           router.push(`${pathname}?${next.toString()}`);
         }}
-        className="min-h-tap rounded-button border border-line bg-surface px-3 py-2 text-sm text-brand-forest"
+        className="min-h-tap border-2 border-brand-sand bg-surface px-3 py-2 text-sm text-brand-forest"
       >
         {branches.map((branch) => (
           <option key={branch.id} value={branch.id}>

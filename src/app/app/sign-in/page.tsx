@@ -53,7 +53,7 @@ export default async function SignInPage() {
           Manage your tables, codes, menu and prices.
         </p>
 
-        <div className="mt-8 overflow-hidden rounded-card border border-line bg-surface">
+        <div className="mt-8 overflow-hidden border-2 border-brand-sand bg-surface">
           <span
             aria-hidden
             className="dash-rule block h-1 w-full bg-gradient-to-r from-brand-forest via-brand-olive to-brand-saffron"
@@ -64,7 +64,7 @@ export default async function SignInPage() {
         </div>
 
         {showDemoHint ? (
-          <div className="mt-6 rounded-card border border-dashed border-brand-sand bg-surface/60 p-4 text-sm text-ink-muted">
+          <div className="mt-6 border border-dashed border-brand-sand bg-surface/60 p-4 text-sm text-ink-muted">
             <p className="font-medium text-brand-forest">Demo data</p>
             <p className="mt-1.5 leading-relaxed">
               This build runs on an in-memory store seeded with one restaurant.

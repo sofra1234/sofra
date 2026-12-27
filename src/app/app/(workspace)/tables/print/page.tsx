@@ -70,7 +70,7 @@ export default async function PrintCardsPage({
       </header>
 
       {cards.length === 0 ? (
-        <p className="rounded-card border border-dashed border-brand-sand bg-surface/60 p-8 text-center text-sm text-ink-muted print:hidden">
+        <p className="border border-dashed border-brand-sand bg-surface/60 p-8 text-center text-sm text-ink-muted print:hidden">
           No open tables in {branch.name}.
         </p>
       ) : (
@@ -78,7 +78,7 @@ export default async function PrintCardsPage({
           {cards.map(({ table, svg }) => (
             <li
               key={table.id}
-              className="flex break-inside-avoid flex-col items-center rounded-card border border-dashed border-brand-sand bg-surface p-5 text-center print:rounded-none"
+              className="flex break-inside-avoid flex-col items-center border border-dashed border-brand-sand bg-surface p-5 text-center print:rounded-none"
             >
               <p className="font-display text-lg text-brand-forest">
                 {context.restaurant.name}
