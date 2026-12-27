@@ -73,6 +73,12 @@ export type Store = {
     id: TableId,
     changes: Partial<Pick<DiningTable, "label" | "seats" | "active">>,
   ): Promise<DiningTable>;
+  /** Places a table on the floor plan. Percentages, both 0 to 100. */
+  setTablePosition(
+    restaurantId: RestaurantId,
+    id: TableId,
+    position: { x: number; y: number } | null,
+  ): Promise<DiningTable>;
   /** Moves a table between empty, seated, ordered and paid. */
   setTableStatus(
     restaurantId: RestaurantId,

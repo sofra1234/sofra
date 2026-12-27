@@ -96,6 +96,17 @@ export type DiningTable = {
   status: TableStatus;
   /** When the status last moved, so the floor can show how long a table has sat. */
   statusChangedAt: Date;
+  /**
+   * Where the table sits in the room, as a percentage of the plan's
+   * width and height.
+   *
+   * Percentages rather than pixels because the plan has to survive a
+   * phone, a till screen and a laptop, and a room laid out at one width
+   * would be wrong at every other. Null means nobody has arranged this
+   * table yet and the plan should put it somewhere sensible.
+   */
+  positionX: number | null;
+  positionY: number | null;
   createdAt: Date;
   tokenRotatedAt: Date;
 };

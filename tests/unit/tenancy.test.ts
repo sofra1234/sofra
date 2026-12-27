@@ -490,3 +490,99 @@ describe("table status", () => {
     expect(untouched?.status).toBe("empty");
   });
 });
+
+describe("floor arrangement", () => {
+  async function placed() {
+    const store = createMemoryStore({ shared: false });
+
+    const restaurant = await store.createRestaurant({
+      name: "Zaytoun",
+      slug: "zaytoun",
+      currency: "JOD",
+      trialDays: 30,
+    });
+
+    const branch = await store.createBranch(restaurant.id, {
+      name: "Rainbow",
+      city: "Amman",
+    });
+
+    const table = await store.createTable(restaurant.id, branch.id, {
+      label: "01",
+      seats: 4,
+    });
+
+    return { store, restaurant, table };
+  }
+
+  it("starts unplaced", async () => {
+    const { table } = await placed();
+
+    expect(table.positionX).toBeNull();
+    expect(table.positionY).toBeNull();
+  });
+
+  it("remembers where a table was dropped", async () => {
+    const { store, restaurant, table } = await placed();
+
+    const moved = await store.setTablePosition(restaurant.id, table.id, {
+      x: 23.456,
+      y: 71.2,
+    });
+
+    // Rounded to two places: a plan does not need more, and the extra
+    // digits only make the stored room harder to read.
+    expect(moved.positionX).toBe(23.46);
+    expect(moved.positionY).toBe(71.2);
+  });
+
+  it("clamps a drop that lands off the plan", async () => {
+    const { store, restaurant, table } = await placed();
+
+    const moved = await store.setTablePosition(restaurant.id, table.id, {
+      x: -40,
+      y: 900,
+    });
+
+    expect(moved.positionX).toBe(0);
+    expect(moved.positionY).toBe(100);
+  });
+
+  it("puts a table back in the default grid", async () => {
+    const { store, restaurant, table } = await placed();
+
+    await store.setTablePosition(restaurant.id, table.id, { x: 10, y: 10 });
+    const reset = await store.setTablePosition(restaurant.id, table.id, null);
+
+    expect(reset.positionX).toBeNull();
+    expect(reset.positionY).toBeNull();
+  });
+
+  it("will not let one restaurant rearrange another's room", async () => {
+    const { store, restaurant } = await placed();
+
+    const other = await store.createRestaurant({
+      name: "Karakand",
+      slug: "karakand",
+      currency: "JOD",
+      trialDays: 30,
+    });
+
+    const otherBranch = await store.createBranch(other.id, {
+      name: "Sweifieh",
+      city: "Amman",
+    });
+
+    const otherTable = await store.createTable(other.id, otherBranch.id, {
+      label: "01",
+      seats: 4,
+    });
+
+    await expect(
+      store.setTablePosition(restaurant.id, otherTable.id, { x: 5, y: 5 }),
+    ).rejects.toThrow();
+
+    const untouched = await store.getTable(other.id, otherTable.id);
+    expect(untouched?.positionX).toBeNull();
+  });
+});

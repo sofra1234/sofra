@@ -79,7 +79,10 @@ export default async function FloorPage({
         </p>
       ) : (
         <div className="dash-enter" style={{ animationDelay: "80ms" }}>
-          <FloorPlan tables={floor} />
+          <FloorPlan
+            tables={floor}
+            canArrange={can(context.session.role, "manageTables")}
+          />
         </div>
       )}
 

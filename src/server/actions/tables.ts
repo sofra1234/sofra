@@ -233,3 +233,44 @@ export async function setTableStatus(
   revalidatePath("/app");
   return success();
 }
+
+/**
+ * Places a table on the floor plan, or puts it back in the default row.
+ *
+ * Arranging the room is a change to the restaurant's setup rather than
+ * to what is happening tonight, so it needs manageTables — a waiter can
+ * move a table between states but cannot move the furniture.
+ */
+export async function setTablePosition(
+  _previous: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  const id = text(form, "id");
+
+  if (!id) {
+    return failure("Which table?");
+  }
+
+  const reset = text(form, "reset") === "true";
+  const x = Number(text(form, "x"));
+  const y = Number(text(form, "y"));
+
+  if (!reset && (!Number.isFinite(x) || !Number.isFinite(y))) {
+    return failure("That is not a place on the plan.");
+  }
+
+  try {
+    const { restaurant } = await requirePermission("manageTables");
+
+    await (await getStore()).setTablePosition(
+      restaurant.id,
+      id as TableId,
+      reset ? null : { x, y },
+    );
+  } catch (error) {
+    return fromThrown(error, "Could not move the table.");
+  }
+
+  revalidatePath("/app/floor");
+  return success();
+}

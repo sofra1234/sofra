@@ -118,6 +118,11 @@ export function newTableToken(): string {
     .toString("base64url");
 }
 
+function clampPercent(value: number): number {
+  if (!Number.isFinite(value)) return 50;
+  return Math.min(100, Math.max(0, Math.round(value * 100) / 100));
+}
+
 function notFound(what: string): never {
   throw new DomainError("INVALID_INPUT", {
     internalMessage: `${what} does not exist, or belongs to another restaurant`,
@@ -288,6 +293,8 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
         active: true,
         status: "empty",
         statusChangedAt: now,
+        positionX: null,
+        positionY: null,
         createdAt: now,
         tokenRotatedAt: now,
       };
@@ -328,6 +335,26 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
         table.statusChangedAt = new Date();
       }
 
+      return clone(table);
+    },
+
+    async setTablePosition(restaurantId, id, position) {
+      const table = data.tables.find(
+        (t) => t.id === id && t.restaurantId === restaurantId,
+      );
+
+      if (!table) notFound("table");
+
+      if (position === null) {
+        table.positionX = null;
+        table.positionY = null;
+        return clone(table);
+      }
+
+      // Clamped rather than rejected: a drag that ends a few pixels off
+      // the edge means "put it at the edge", not "throw an error at me".
+      table.positionX = clampPercent(position.x);
+      table.positionY = clampPercent(position.y);
       return clone(table);
     },
 
