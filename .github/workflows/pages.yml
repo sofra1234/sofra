@@ -34,6 +34,12 @@ jobs:
 
       - run: npm ci
 
+      - name: Leave the dashboard out of the static export
+        # GitHub Pages serves files; it cannot run sessions, server actions
+        # or a database. The dashboard is removed before the export rather
+        # than shipped as a sign-in page that can never sign anyone in.
+        run: rm -rf "src/app/app"
+
       - name: Build static export
         env:
           STATIC_EXPORT: "true"
@@ -48,6 +54,7 @@ jobs:
           MOCK_POS_SHARED_SECRET: static-preview-no-server-side-secret
           TOKEN_HASH_PEPPER: static-preview-no-server-side-secret
           RATE_LIMIT_HASH_SECRET: static-preview-no-server-side-secret
+          SESSION_SECRET: static-preview-no-server-side-secret
         run: npm run build
 
       - uses: actions/configure-pages@v5

@@ -64,6 +64,9 @@ const serverSchema = z
     STRIPE_SECRET_KEY: z.string().optional(),
     STRIPE_WEBHOOK_SECRET: z.string().optional(),
 
+    /** Signs dashboard session cookies. Rotating it signs everyone out. */
+    SESSION_SECRET: secret("SESSION_SECRET"),
+
     MOCK_POS_SHARED_SECRET: secret("MOCK_POS_SHARED_SECRET"),
     TOKEN_HASH_PEPPER: secret("TOKEN_HASH_PEPPER"),
     RATE_LIMIT_HASH_SECRET: secret("RATE_LIMIT_HASH_SECRET"),

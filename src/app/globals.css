@@ -191,3 +191,119 @@
     unicode-bidi: embed;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Dashboard motion
+ *
+ * The dashboard is a tool, so the motion stays short and purposeful: it
+ * shows where new things arrived and keeps the eye oriented after a save,
+ * and it never delays anybody. Nothing here moves more than a few pixels,
+ * nothing loops, and every rule is dropped entirely for anyone who has
+ * asked their system for reduced motion.
+ * ------------------------------------------------------------------------ */
+
+@keyframes dash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dash-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dash-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+@layer components {
+  /* Children enter one after another. The delay is set inline per child. */
+  .dash-enter {
+    animation: dash-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* The accent rule across the top of a stat tile, drawn on arrival. */
+  .dash-rule {
+    transform-origin: left center;
+    animation: dash-sweep 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [dir="rtl"] .dash-rule {
+    transform-origin: right center;
+  }
+
+  .dash-pulse {
+    animation: dash-pulse 2.4s ease-in-out infinite;
+  }
+
+  /* Cards and rows lift very slightly under the cursor. */
+  .dash-lift {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .dash-lift:hover {
+    transform: translateY(-2px);
+    border-color: rgb(var(--brand-sage) / 0.8);
+    box-shadow: 0 12px 28px -22px rgb(23 61 50 / 0.55);
+  }
+
+  /* A row tints as the cursor crosses it, so the action links read as its own. */
+  .dash-row {
+    transition: background-color 160ms ease;
+  }
+
+  .dash-row:hover {
+    background-color: rgb(var(--brand-limestone) / 0.45);
+  }
+
+  /* The bar under the nav item for the page you are on. */
+  .dash-nav-active::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.65rem;
+    height: 2px;
+    border-radius: 2px;
+    background-color: rgb(var(--brand-saffron));
+    animation: dash-sweep 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-enter,
+  .dash-rule,
+  .dash-pulse,
+  .dash-nav-active::after {
+    animation: none;
+  }
+
+  .dash-lift,
+  .dash-row {
+    transition: none;
+  }
+
+  .dash-lift:hover {
+    transform: none;
+  }
+}

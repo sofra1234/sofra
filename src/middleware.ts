@@ -46,6 +46,39 @@ function buildContentSecurityPolicy(nonce: string, isDevelopment: boolean): stri
   return directives.join("; ");
 }
 
+/**
+ * Serve the dashboard from the app subdomain.
+ *
+ * `app.sofra.jo/tables` and `sofra.jo/app/tables` are the same page: the
+ * subdomain is rewritten onto the `/app` path rather than duplicated as a
+ * second route tree. Rewriting, not redirecting, so the address bar keeps
+ * saying `app.` — the subdomain is the point.
+ *
+ * In development there is no subdomain, so `/app/...` is reached directly
+ * and this does nothing.
+ */
+const APP_SUBDOMAIN = "app.";
+
+function dashboardRewrite(request: NextRequest): URL | null {
+  const host = request.headers.get("host")?.toLowerCase() ?? "";
+
+  if (!host.startsWith(APP_SUBDOMAIN)) {
+    return null;
+  }
+
+  const { pathname } = request.nextUrl;
+
+  // Already under /app — either an internal rewrite or someone typing the
+  // long form at the short host. Leave it alone rather than doubling it up.
+  if (pathname === "/app" || pathname.startsWith("/app/")) {
+    return null;
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = pathname === "/" ? "/app" : `/app${pathname}`;
+  return url;
+}
+
 export function middleware(request: NextRequest): NextResponse {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDevelopment = process.env.NODE_ENV === "development";
@@ -55,8 +88,20 @@ export function middleware(request: NextRequest): NextResponse {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("content-security-policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const rewrite = dashboardRewrite(request);
+
+  const response = rewrite
+    ? NextResponse.rewrite(rewrite, { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
+
   response.headers.set("content-security-policy", csp);
+
+  // The dashboard is a signed-in tool, not a page to be indexed or framed.
+  if (rewrite || request.nextUrl.pathname.startsWith("/app")) {
+    response.headers.set("x-robots-tag", "noindex, nofollow");
+    response.headers.set("referrer-policy", "same-origin");
+  }
+
   return response;
 }
 
