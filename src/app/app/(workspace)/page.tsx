@@ -41,7 +41,25 @@ export default async function OverviewPage() {
   const closedTables = totalTables - openTables;
   const firstBranch = perBranch[0]?.branch;
 
+  // Seated but not yet paid: the tables a waiter still owes something to.
+  const needingAttention = perBranch.reduce(
+    (sum, entry) =>
+      sum +
+      entry.tables.filter(
+        (table) =>
+          table.active && (table.status === "seated" || table.status === "ordered"),
+      ).length,
+    0,
+  );
+
   const doors = [
+    {
+      value: needingAttention,
+      label: "In service",
+      caption: "See the floor",
+      href: "/app/floor",
+      show: can(session.role, "viewFloor"),
+    },
     {
       value: totalTables,
       label: totalTables === 1 ? "Table" : "Tables",
@@ -73,7 +91,7 @@ export default async function OverviewPage() {
   ].filter((door) => door.show);
 
   return (
-    <div className="max-w-5xl space-y-10">
+    <div className="max-w-6xl space-y-10">
       <header className="dash-enter">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-saffron">
           {restaurant.name} — right now
@@ -108,7 +126,7 @@ export default async function OverviewPage() {
       <section>
         <h2 className="sr-only">Where to go</h2>
 
-        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           {doors.map((door, index) => (
             <li key={door.href}>
               <Link
@@ -182,9 +200,10 @@ export default async function OverviewPage() {
         className="dash-enter max-w-prose border-s-4 border-brand-sand ps-5 text-sm leading-relaxed text-ink-subtle"
         style={{ animationDelay: "500ms" }}
       >
-        Live bills, the floor screen and payment reporting are not built yet. What
-        works today is everything you control: branches, tables, their codes, and
-        your menu and prices. Nothing here is connected to a real payment provider.
+        Live bills and payment reporting are not built yet, so the floor is set by
+        hand and nothing is connected to a real payment provider. What works today
+        is everything you control: the floor, branches, tables, their codes, and
+        your menu and prices.
       </p>
     </div>
   );

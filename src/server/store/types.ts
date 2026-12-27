@@ -14,6 +14,7 @@ import type {
   StaffAccountId,
   StaffRole,
   TableId,
+  TableStatus,
 } from "@/domain/tenancy/types";
 
 /**
@@ -71,6 +72,12 @@ export type Store = {
     restaurantId: RestaurantId,
     id: TableId,
     changes: Partial<Pick<DiningTable, "label" | "seats" | "active">>,
+  ): Promise<DiningTable>;
+  /** Moves a table between empty, seated, ordered and paid. */
+  setTableStatus(
+    restaurantId: RestaurantId,
+    id: TableId,
+    status: TableStatus,
   ): Promise<DiningTable>;
   /** Issues a new token. Every card already printed for this table stops working. */
   rotateTableToken(restaurantId: RestaurantId, id: TableId): Promise<DiningTable>;

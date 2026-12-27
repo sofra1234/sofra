@@ -37,6 +37,7 @@ export default async function WorkspaceLayout({
 
   const navigation: NavItem[] = [
     { label: "Overview", href: "/app", show: true },
+    { label: "Floor", href: "/app/floor", show: can(session.role, "viewFloor") },
     { label: "Tables", href: "/app/tables", show: can(session.role, "manageTables") },
     { label: "Menu", href: "/app/menu", show: can(session.role, "manageMenu") },
     { label: "Team", href: "/app/team", show: can(session.role, "manageStaff") },

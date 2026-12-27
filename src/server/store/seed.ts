@@ -1,4 +1,5 @@
 import { money } from "@/domain/money";
+import type { TableStatus } from "@/domain/tenancy/types";
 import type { Store } from "@/server/store/types";
 import { hashPassword } from "@/server/auth/password";
 
@@ -55,18 +56,43 @@ export async function seedDemoData(store: Store): Promise<void> {
     "Bar",
   ];
 
+  // A mid-service floor rather than an empty one: the plan is only
+  // worth looking at when the colours differ. Fixed, not random, so the
+  // same screen comes back on every instance.
+  const busy: Record<string, TableStatus> = {
+    "01": "ordered",
+    "02": "ordered",
+    "03": "paid",
+    "05": "seated",
+    "07": "ordered",
+    "08": "paid",
+    "11": "seated",
+    "13": "ordered",
+    "Terrace 1": "ordered",
+    "Bar": "seated",
+  };
+
   for (const label of labels) {
-    await store.createTable(restaurant.id, rainbow.id, {
+    const table = await store.createTable(restaurant.id, rainbow.id, {
       label,
       seats: label.startsWith("Terrace") ? 6 : label === "Bar" ? 2 : 4,
     });
+
+    const status = busy[label];
+    if (status) {
+      await store.setTableStatus(restaurant.id, table.id, status);
+    }
   }
 
   for (let index = 1; index <= 10; index += 1) {
-    await store.createTable(restaurant.id, abdoun.id, {
+    const table = await store.createTable(restaurant.id, abdoun.id, {
       label: String(index).padStart(2, "0"),
       seats: 4,
     });
+
+    if (index === 2 || index === 6) {
+      await store.setTableStatus(restaurant.id, table.id, "ordered");
+    }
   }
 
   const menu = [

@@ -398,3 +398,95 @@ describe("deterministic seeding", () => {
     expect(a.token).not.toBe(b.token);
   });
 });
+
+describe("table status", () => {
+  async function floorFixture() {
+    const store = createMemoryStore({ shared: false });
+
+    const restaurant = await store.createRestaurant({
+      name: "Zaytoun",
+      slug: "zaytoun",
+      currency: "JOD",
+      trialDays: 30,
+    });
+
+    const branch = await store.createBranch(restaurant.id, {
+      name: "Rainbow",
+      city: "Amman",
+    });
+
+    const table = await store.createTable(restaurant.id, branch.id, {
+      label: "01",
+      seats: 4,
+    });
+
+    return { store, restaurant, branch, table };
+  }
+
+  it("starts empty", async () => {
+    const { table } = await floorFixture();
+    expect(table.status).toBe("empty");
+  });
+
+  it("moves through the states and stamps the time", async () => {
+    const { store, restaurant, table } = await floorFixture();
+
+    const seated = await store.setTableStatus(restaurant.id, table.id, "seated");
+    expect(seated.status).toBe("seated");
+    expect(seated.statusChangedAt.getTime()).toBeGreaterThanOrEqual(
+      table.statusChangedAt.getTime(),
+    );
+
+    const paid = await store.setTableStatus(restaurant.id, table.id, "paid");
+    expect(paid.status).toBe("paid");
+  });
+
+  it("empties a table when it is closed", async () => {
+    const { store, restaurant, table } = await floorFixture();
+
+    await store.setTableStatus(restaurant.id, table.id, "ordered");
+    const closed = await store.updateTable(restaurant.id, table.id, { active: false });
+
+    expect(closed.status).toBe("empty");
+  });
+
+  it("refuses to seat a closed table", async () => {
+    const { store, restaurant, table } = await floorFixture();
+
+    await store.updateTable(restaurant.id, table.id, { active: false });
+
+    await expect(
+      store.setTableStatus(restaurant.id, table.id, "seated"),
+    ).rejects.toThrow();
+  });
+
+  it("will not let one restaurant move another's table", async () => {
+    // One store holding both, or this proves nothing beyond "unknown id".
+    const { store, restaurant } = await floorFixture();
+
+    const other = await store.createRestaurant({
+      name: "Karakand",
+      slug: "karakand",
+      currency: "JOD",
+      trialDays: 30,
+    });
+
+    const otherBranch = await store.createBranch(other.id, {
+      name: "Sweifieh",
+      city: "Amman",
+    });
+
+    const otherTable = await store.createTable(other.id, otherBranch.id, {
+      label: "01",
+      seats: 4,
+    });
+
+    await expect(
+      store.setTableStatus(restaurant.id, otherTable.id, "seated"),
+    ).rejects.toThrow();
+
+    // And the table it could not reach is untouched.
+    const untouched = await store.getTable(other.id, otherTable.id);
+    expect(untouched?.status).toBe("empty");
+  });
+});

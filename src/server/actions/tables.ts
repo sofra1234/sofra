@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
-import type { BranchId, TableId } from "@/domain/tenancy/types";
+import {
+  tableStatuses,
+  type BranchId,
+  type TableId,
+  type TableStatus,
+} from "@/domain/tenancy/types";
 import { requirePermission } from "@/server/auth/guard";
 import { getStore } from "@/server/store";
 import {
@@ -186,4 +191,45 @@ export async function createBranch(
   revalidatePath("/app/tables");
   revalidatePath("/app/settings");
   return success("Branch added.");
+}
+
+/**
+ * Moves one table between empty, seated, ordered and paid.
+ *
+ * The restaurant comes from the session and never from the form, so a
+ * crafted post cannot reach another restaurant's floor. Every role that
+ * can see the floor can change it: a waiter seating a table is the
+ * ordinary case, not a privileged one.
+ */
+export async function setTableStatus(
+  _previous: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  const id = text(form, "id");
+  const status = text(form, "status");
+
+  if (!id) {
+    return failure("Which table?");
+  }
+
+  if (!tableStatuses.some((entry) => entry.value === status)) {
+    return failure("That is not a table state.");
+  }
+
+  try {
+    const { restaurant } = await requirePermission("viewFloor");
+
+    await (await getStore()).setTableStatus(
+      restaurant.id,
+      id as TableId,
+      status as TableStatus,
+    );
+  } catch (error) {
+    return fromThrown(error, "Could not change the table.");
+  }
+
+  revalidatePath("/app/floor");
+  revalidatePath("/app/tables");
+  revalidatePath("/app");
+  return success();
 }

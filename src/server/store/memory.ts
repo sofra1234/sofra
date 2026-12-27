@@ -286,6 +286,8 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
         seats: input.seats,
         token: newTableToken(),
         active: true,
+        status: "empty",
+        statusChangedAt: now,
         createdAt: now,
         tokenRotatedAt: now,
       };
@@ -318,6 +320,35 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
         table.label = changes.label.trim();
       }
 
+      // Closing a table takes it out of service, so whatever was
+      // happening there is over. Leaving it "ordered" would strand a
+      // table on the floor plan that nobody can clear.
+      if (changes.active === false && table.status !== "empty") {
+        table.status = "empty";
+        table.statusChangedAt = new Date();
+      }
+
+      return clone(table);
+    },
+
+    async setTableStatus(restaurantId, id, status) {
+      const table = data.tables.find(
+        (t) => t.id === id && t.restaurantId === restaurantId,
+      );
+
+      if (!table) notFound("table");
+
+      // A closed table is not in service, so it cannot be seated or
+      // ordering. Letting it go there would put a table on the floor
+      // plan that no guest can actually pay from.
+      if (!table.active && status !== "empty") {
+        throw new DomainError("INVALID_INPUT", {
+          internalMessage: "a closed table can only be empty",
+        });
+      }
+
+      table.status = status;
+      table.statusChangedAt = new Date();
       return clone(table);
     },
 

@@ -67,6 +67,23 @@ export type Branch = {
  * every card already printed for that table, which is exactly what you want
  * when one has been photographed and posted somewhere.
  */
+/**
+ * What is happening at a table right now.
+ *
+ * Deliberately about the room, not about money: a bill is a separate
+ * thing that does not exist yet. Today a waiter sets this; once bills
+ * are real, "ordered" and "paid" will follow the bill and nobody will
+ * touch them by hand.
+ */
+export type TableStatus = "empty" | "seated" | "ordered" | "paid";
+
+export const tableStatuses = [
+  { value: "empty", label: "Empty", hint: "Nobody seated" },
+  { value: "seated", label: "Seated", hint: "Guests, no order yet" },
+  { value: "ordered", label: "Ordered", hint: "Eating, not paid" },
+  { value: "paid", label: "Paid", hint: "Settled, ready to clear" },
+] as const satisfies readonly { value: TableStatus; label: string; hint: string }[];
+
 export type DiningTable = {
   id: TableId;
   restaurantId: RestaurantId;
@@ -76,6 +93,9 @@ export type DiningTable = {
   token: string;
   /** An inactive table keeps its history but will not open a new session. */
   active: boolean;
+  status: TableStatus;
+  /** When the status last moved, so the floor can show how long a table has sat. */
+  statusChangedAt: Date;
   createdAt: Date;
   tokenRotatedAt: Date;
 };
