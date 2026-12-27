@@ -215,6 +215,7 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
         name: input.name,
         nameArabic: input.nameArabic ?? null,
         city: input.city,
+        menuImage: null,
         addressLine: input.addressLine ?? null,
         createdAt: new Date(),
       };
@@ -230,6 +231,17 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
       if (!branch) notFound("branch");
 
       Object.assign(branch, changes);
+      return clone(branch);
+    },
+
+    async setMenuImage(restaurantId, id, image) {
+      const branch = data.branches.find(
+        (b) => b.id === id && b.restaurantId === restaurantId,
+      );
+
+      if (!branch) notFound("branch");
+
+      branch.menuImage = image;
       return clone(branch);
     },
 

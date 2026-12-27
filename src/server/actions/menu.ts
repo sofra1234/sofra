@@ -2,9 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 
+import {
+  checkMenuImage,
+  formatSize,
+  maxMenuImageBytes,
+} from "@/domain/menu/image";
 import { parseMoneyInput } from "@/domain/money";
 import type { BranchId, MenuCategoryId, MenuItemId } from "@/domain/tenancy/types";
-import { requirePermission } from "@/server/auth/guard";
+import { requirePermission, resolveBranch } from "@/server/auth/guard";
 import { getStore } from "@/server/store";
 import {
   failure,
@@ -204,4 +209,78 @@ export async function deleteItem(
 
   revalidatePath("/app/menu");
   return success("Dish removed.");
+}
+
+/**
+ * Stores a photograph of the printed menu for one branch.
+ *
+ * The file is checked by its bytes, never by the name or content type
+ * the browser claims. Anything that is not a JPEG, PNG or WebP is
+ * refused, so a script renamed to menu.png never reaches storage.
+ *
+ * It is kept as a data URL because this build has no object store yet.
+ * That is fine for a four megabyte cap and a prototype, and wrong for
+ * production: the Supabase driver should put the bytes in a bucket and
+ * keep only the key.
+ */
+export async function uploadMenuImage(
+  _previous: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  const file = form.get("image");
+
+  if (!(file instanceof File) || file.size === 0) {
+    return failure("Choose an image first.", "image");
+  }
+
+  // Refuse before reading: a huge upload should not be pulled into
+  // memory just to be told it was too big.
+  if (file.size > maxMenuImageBytes) {
+    return failure(
+      `That image is ${formatSize(file.size)}. The limit is ${formatSize(maxMenuImageBytes)}.`,
+      "image",
+    );
+  }
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const checked = checkMenuImage(bytes);
+
+  if (!checked.ok) {
+    return failure(checked.reason, "image");
+  }
+
+  try {
+    const context = await requirePermission("manageMenu");
+    const branch = resolveBranch(context, text(form, "branchId"));
+
+    await (await getStore()).setMenuImage(context.restaurant.id, branch.id, {
+      dataUrl: `data:${checked.contentType};base64,${Buffer.from(bytes).toString("base64")}`,
+      contentType: checked.contentType,
+      byteSize: bytes.length,
+      uploadedAt: new Date(),
+    });
+  } catch (error) {
+    return fromThrown(error, "Could not save the image.");
+  }
+
+  revalidatePath("/app/menu");
+  return success("Menu image saved.");
+}
+
+/** Removes the branch's menu photograph. */
+export async function removeMenuImage(
+  _previous: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  try {
+    const context = await requirePermission("manageMenu");
+    const branch = resolveBranch(context, text(form, "branchId"));
+
+    await (await getStore()).setMenuImage(context.restaurant.id, branch.id, null);
+  } catch (error) {
+    return fromThrown(error, "Could not remove the image.");
+  }
+
+  revalidatePath("/app/menu");
+  return success("Menu image removed.");
 }

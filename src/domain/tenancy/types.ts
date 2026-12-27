@@ -1,3 +1,5 @@
+import type { MenuImage } from "@/domain/menu/image";
+
 import type { CurrencyCode } from "@/domain/money/currency";
 import type { Money } from "@/domain/money";
 
@@ -53,6 +55,13 @@ export type Branch = {
   nameArabic: string | null;
   addressLine: string | null;
   city: string;
+  /**
+   * A photograph of the printed menu, if the restaurant uploaded one.
+   *
+   * Per branch, like prices: the terrace and the room often hand out
+   * different cards.
+   */
+  menuImage: MenuImage | null;
   createdAt: Date;
 };
 

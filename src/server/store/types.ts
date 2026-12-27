@@ -1,3 +1,4 @@
+import type { MenuImage } from "@/domain/menu/image";
 import type { Money } from "@/domain/money";
 import type {
   Branch,
@@ -59,6 +60,12 @@ export type Store = {
     changes: Partial<Pick<Branch, "name" | "nameArabic" | "city" | "addressLine">>,
   ): Promise<Branch>;
   deleteBranch(restaurantId: RestaurantId, id: BranchId): Promise<void>;
+  /** Replaces or clears the branch's menu photograph. */
+  setMenuImage(
+    restaurantId: RestaurantId,
+    id: BranchId,
+    image: MenuImage | null,
+  ): Promise<Branch>;
 
   // Tables ----------------------------------------------------------------
   listTables(restaurantId: RestaurantId, branchId: BranchId): Promise<readonly DiningTable[]>;

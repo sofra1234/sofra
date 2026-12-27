@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { BranchSwitcher } from "@/components/dashboard/BranchSwitcher";
+import { MenuImageUpload } from "@/components/dashboard/MenuImageUpload";
 import { MenuManager } from "@/components/dashboard/MenuManager";
 import { getCurrencyConfig } from "@/domain/money";
 import { requirePermission, resolveBranch } from "@/server/auth/guard";
@@ -38,6 +39,10 @@ export default async function MenuPage({
 
         <BranchSwitcher branches={context.branches} current={branch} />
       </header>
+
+      <div className="dash-enter" style={{ animationDelay: "60ms" }}>
+        <MenuImageUpload branch={branch} image={branch.menuImage} />
+      </div>
 
       <MenuManager
         branch={branch}
