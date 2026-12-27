@@ -5,6 +5,7 @@ import { SignInForm } from "@/components/dashboard/SignInForm";
 import { LogoMark } from "@/components/marketing/Logo";
 import { getServerEnv } from "@/config/env";
 import { readSession } from "@/server/auth/session";
+import { getStore } from "@/server/store";
 import { DEMO_OWNER_EMAIL, DEMO_PASSWORD } from "@/server/store/seed";
 
 export const metadata: Metadata = {
@@ -13,8 +14,21 @@ export const metadata: Metadata = {
 };
 
 export default async function SignInPage() {
-  if (await readSession()) {
-    redirect("/app");
+  const session = await readSession();
+
+  if (session) {
+    // A signed cookie is not proof the account still exists. Checking it
+    // here is what stops this page and the dashboard redirecting at each
+    // other when the two disagree.
+    const account = await (await getStore()).getStaffAccount(session.accountId);
+
+    if (account) {
+      redirect("/app");
+    }
+
+    // The account is gone. Fall through and show the form — a server
+    // component may not clear the cookie, and signing in overwrites it
+    // anyway.
   }
 
   // Only ever shown against seeded data on the memory driver. A real

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getServerEnv } from "@/config/env";
-import { createMemoryStore } from "@/server/store/memory";
+import { createMemoryStore, withDeterministicIds } from "@/server/store/memory";
 import { seedDemoData } from "@/server/store/seed";
 import type { Store } from "@/server/store/types";
 
@@ -27,7 +27,7 @@ async function build(): Promise<Store> {
   }
 
   const store = createMemoryStore();
-  await seedDemoData(store);
+  await withDeterministicIds(() => seedDemoData(store));
   return store;
 }
 

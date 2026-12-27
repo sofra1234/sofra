@@ -53,8 +53,55 @@ function emptyTables(): Tables {
   return { restaurants: [], branches: [], tables: [], categories: [], items: [], staff: [] };
 }
 
+/**
+ * Deterministic ids while seeding.
+ *
+ * Serverless hosts run many short-lived instances, each of which builds its
+ * own copy of this store. With random ids, the account id inside a session
+ * cookie would not exist on the next instance, so a signed-in person would
+ * be bounced back to sign-in — and since the sign-in page sends people with
+ * a cookie to the dashboard, the two would redirect at each other forever.
+ *
+ * Fixing it properly means a database. Until then, the demo rows get the
+ * same ids on every instance, which makes a session survive the hop.
+ * Anything created afterwards is random again, because a guessable table
+ * token is a real weakness and only the fixed demo rows need this.
+ *
+ * The counter is module state, so two seedings running at once would
+ * interleave and produce different ids. That cannot happen in practice:
+ * `getStore` caches the seeding promise, so it runs exactly once per
+ * process. Do not call this concurrently.
+ */
+let deterministic = false;
+let sequence = 0;
+
+export function withDeterministicIds<T>(run: () => Promise<T>): Promise<T> {
+  deterministic = true;
+  sequence = 0;
+
+  return run().finally(() => {
+    deterministic = false;
+  });
+}
+
+function newId(): string {
+  if (!deterministic) {
+    return randomUUID();
+  }
+
+  sequence += 1;
+  // UUID-shaped so nothing downstream has to care which branch produced it.
+  const hex = sequence.toString(16).padStart(12, "0");
+  return `00000000-0000-4000-8000-${hex}`;
+}
+
 /** A table token: 128 bits, URL-safe, and never derived from anything. */
 export function newTableToken(): string {
+  if (deterministic) {
+    sequence += 1;
+    return `demo${sequence.toString().padStart(6, "0")}`;
+  }
+
   return randomBytes(16).toString("base64url");
 }
 
@@ -105,7 +152,7 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
       trialEndsAt.setDate(trialEndsAt.getDate() + input.trialDays);
 
       const restaurant: Restaurant = {
-        id: randomUUID() as RestaurantId,
+        id: newId() as RestaurantId,
         slug: input.slug,
         name: input.name,
         nameArabic: input.nameArabic ?? null,
@@ -145,7 +192,7 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
 
     async createBranch(restaurantId, input) {
       const branch: Branch = {
-        id: randomUUID() as BranchId,
+        id: newId() as BranchId,
         restaurantId,
         name: input.name,
         nameArabic: input.nameArabic ?? null,
@@ -219,7 +266,7 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
 
       const now = new Date();
       const table: DiningTable = {
-        id: randomUUID() as TableId,
+        id: newId() as TableId,
         restaurantId,
         branchId,
         label: input.label.trim(),
@@ -289,7 +336,7 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
       const siblings = data.categories.filter((c) => c.branchId === branchId);
 
       const category: MenuCategory = {
-        id: randomUUID() as MenuCategoryId,
+        id: newId() as MenuCategoryId,
         restaurantId,
         branchId,
         name: input.name.trim(),
@@ -344,7 +391,7 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
       const siblings = data.items.filter((i) => i.categoryId === input.categoryId);
 
       const item: MenuItem = {
-        id: randomUUID() as MenuItemId,
+        id: newId() as MenuItemId,
         restaurantId,
         branchId,
         categoryId: input.categoryId,
@@ -403,7 +450,7 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
       }
 
       const account: StaffAccount = {
-        id: randomUUID() as StaffAccountId,
+        id: newId() as StaffAccountId,
         restaurantId,
         email: normalised,
         name: input.name.trim(),

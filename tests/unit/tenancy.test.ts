@@ -4,7 +4,11 @@ import { money } from "@/domain/money";
 import { isDomainError } from "@/domain/errors";
 import { can } from "@/domain/tenancy/types";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
-import { createMemoryStore, newTableToken } from "@/server/store/memory";
+import {
+  createMemoryStore,
+  newTableToken,
+  withDeterministicIds,
+} from "@/server/store/memory";
 import type { Store } from "@/server/store/types";
 
 function freshStore(): Store {
@@ -299,3 +303,65 @@ describe("passwords", () => {
     }
   });
 }, 30_000);
+
+describe("deterministic seeding", () => {
+  it("gives the same ids every time, so a session survives a restart", async () => {
+    // Sequential on purpose: seeding runs once per process behind a cached
+    // promise, and the id counter is module state.
+    const seedOnce = async () => {
+      const store = createMemoryStore({ shared: false });
+
+      return withDeterministicIds(async () => {
+          const restaurant = await store.createRestaurant({
+            name: "Zaytoun",
+            slug: "zaytoun",
+            currency: "JOD",
+            trialDays: 30,
+          });
+
+          const branch = await store.createBranch(restaurant.id, {
+            name: "Rainbow",
+            city: "Amman",
+          });
+
+          const table = await store.createTable(restaurant.id, branch.id, {
+            label: "01",
+            seats: 4,
+          });
+
+        return { restaurant: restaurant.id, branch: branch.id, token: table.token };
+      });
+    };
+
+    const first = await seedOnce();
+    const second = await seedOnce();
+
+    expect(first).toEqual(second);
+  });
+
+  it("goes back to random ids once seeding is done", async () => {
+    const store = createMemoryStore({ shared: false });
+
+    const restaurant = await withDeterministicIds(() =>
+      store.createRestaurant({
+        name: "Zaytoun",
+        slug: "zaytoun",
+        currency: "JOD",
+        trialDays: 30,
+      }),
+    );
+
+    const branch = await store.createBranch(restaurant.id, {
+      name: "Rainbow",
+      city: "Amman",
+    });
+
+    const [a, b] = await Promise.all([
+      store.createTable(restaurant.id, branch.id, { label: "01", seats: 4 }),
+      store.createTable(restaurant.id, branch.id, { label: "02", seats: 4 }),
+    ]);
+
+    expect(a.token).not.toBe(b.token);
+    expect(a.token).not.toMatch(/^demo/);
+  });
+});
