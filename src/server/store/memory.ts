@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 
 import { DomainError } from "@/domain/errors";
 import type { Money } from "@/domain/money";
@@ -54,7 +54,7 @@ function emptyTables(): Tables {
 }
 
 /**
- * Deterministic ids while seeding.
+ * Reproducible ids while seeding.
  *
  * Serverless hosts run many short-lived instances, each of which builds its
  * own copy of this store. With random ids, the account id inside a session
@@ -62,30 +62,32 @@ function emptyTables(): Tables {
  * be bounced back to sign-in — and since the sign-in page sends people with
  * a cookie to the dashboard, the two would redirect at each other forever.
  *
- * Fixing it properly means a database. Until then, the demo rows get the
- * same ids on every instance, which makes a session survive the hop.
- * Anything created afterwards is random again, because a guessable table
- * token is a real weakness and only the fixed demo rows need this.
+ * So the demo rows have to come out the same on every instance. Ids may be
+ * a plain sequence: they are internal, and knowing one buys nothing without
+ * a session. Table tokens may NOT. A token is the only thing standing
+ * between a stranger and a table's bill, so it is derived by HMAC from a
+ * server-side secret instead: identical on every instance, and no more
+ * guessable than a random one unless the secret leaks.
  *
  * The counter is module state, so two seedings running at once would
- * interleave and produce different ids. That cannot happen in practice:
- * `getStore` caches the seeding promise, so it runs exactly once per
- * process. Do not call this concurrently.
+ * interleave. That cannot happen in practice: `getStore` caches the seeding
+ * promise, so it runs exactly once per process. Do not call this
+ * concurrently.
  */
-let deterministic = false;
+let seedSecret: string | null = null;
 let sequence = 0;
 
-export function withDeterministicIds<T>(run: () => Promise<T>): Promise<T> {
-  deterministic = true;
+export function withDeterministicIds<T>(secret: string, run: () => Promise<T>): Promise<T> {
+  seedSecret = secret;
   sequence = 0;
 
   return run().finally(() => {
-    deterministic = false;
+    seedSecret = null;
   });
 }
 
 function newId(): string {
-  if (!deterministic) {
+  if (seedSecret === null) {
     return randomUUID();
   }
 
@@ -95,14 +97,25 @@ function newId(): string {
   return `00000000-0000-4000-8000-${hex}`;
 }
 
-/** A table token: 128 bits, URL-safe, and never derived from anything. */
+/**
+ * A table token.
+ *
+ * 128 bits either way. Random for a table somebody creates; derived from
+ * the seed secret for the demo rows, so a printed card still works after
+ * the process that printed it has gone.
+ */
 export function newTableToken(): string {
-  if (deterministic) {
-    sequence += 1;
-    return `demo${sequence.toString().padStart(6, "0")}`;
+  if (seedSecret === null) {
+    return randomBytes(16).toString("base64url");
   }
 
-  return randomBytes(16).toString("base64url");
+  sequence += 1;
+
+  return createHmac("sha256", seedSecret)
+    .update(`table-token:${sequence}`)
+    .digest()
+    .subarray(0, 16)
+    .toString("base64url");
 }
 
 function notFound(what: string): never {

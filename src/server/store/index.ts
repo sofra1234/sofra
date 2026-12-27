@@ -27,7 +27,9 @@ async function build(): Promise<Store> {
   }
 
   const store = createMemoryStore();
-  await withDeterministicIds(() => seedDemoData(store));
+  // The pepper already exists to make tokens unguessable; reusing it here
+  // keeps the demo tokens stable without inventing a second secret.
+  await withDeterministicIds(getServerEnv().TOKEN_HASH_PEPPER, () => seedDemoData(store));
   return store;
 }
 

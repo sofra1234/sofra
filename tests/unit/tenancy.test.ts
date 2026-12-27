@@ -311,7 +311,7 @@ describe("deterministic seeding", () => {
     const seedOnce = async () => {
       const store = createMemoryStore({ shared: false });
 
-      return withDeterministicIds(async () => {
+      return withDeterministicIds("test-secret", async () => {
           const restaurant = await store.createRestaurant({
             name: "Zaytoun",
             slug: "zaytoun",
@@ -337,12 +337,46 @@ describe("deterministic seeding", () => {
     const second = await seedOnce();
 
     expect(first).toEqual(second);
+
+    // Reproducible must not mean guessable: the token is HMAC output, not
+    // a counter dressed up.
+    expect(first.token).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    expect(first.token).not.toMatch(/\d{4}/);
+  });
+
+  it("derives a different token under a different secret", async () => {
+    const tokenFor = async (secret: string) => {
+      const store = createMemoryStore({ shared: false });
+
+      return withDeterministicIds(secret, async () => {
+        const restaurant = await store.createRestaurant({
+          name: "Zaytoun",
+          slug: "zaytoun",
+          currency: "JOD",
+          trialDays: 30,
+        });
+
+        const branch = await store.createBranch(restaurant.id, {
+          name: "Rainbow",
+          city: "Amman",
+        });
+
+        const table = await store.createTable(restaurant.id, branch.id, {
+          label: "01",
+          seats: 4,
+        });
+
+        return table.token;
+      });
+    };
+
+    expect(await tokenFor("secret-one")).not.toBe(await tokenFor("secret-two"));
   });
 
   it("goes back to random ids once seeding is done", async () => {
     const store = createMemoryStore({ shared: false });
 
-    const restaurant = await withDeterministicIds(() =>
+    const restaurant = await withDeterministicIds("test-secret", () =>
       store.createRestaurant({
         name: "Zaytoun",
         slug: "zaytoun",
@@ -362,6 +396,5 @@ describe("deterministic seeding", () => {
     ]);
 
     expect(a.token).not.toBe(b.token);
-    expect(a.token).not.toMatch(/^demo/);
   });
 });
