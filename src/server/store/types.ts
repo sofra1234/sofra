@@ -144,6 +144,12 @@ export type Store = {
     >,
   ): Promise<MenuItem>;
   deleteItem(restaurantId: RestaurantId, id: MenuItemId): Promise<void>;
+  /** Replaces or clears a dish's photograph. */
+  setItemImage(
+    restaurantId: RestaurantId,
+    id: MenuItemId,
+    image: MenuImage | null,
+  ): Promise<MenuItem>;
 
   // Staff -----------------------------------------------------------------
   listStaff(restaurantId: RestaurantId): Promise<readonly StaffAccount[]>;

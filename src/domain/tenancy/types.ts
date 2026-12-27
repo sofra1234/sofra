@@ -142,6 +142,8 @@ export type MenuItem = {
   price: Money;
   /** Unavailable items stay on the menu, greyed out, rather than vanishing. */
   available: boolean;
+  /** A photograph of the dish, if the restaurant added one. */
+  image: MenuImage | null;
   position: number;
 };
 

@@ -484,6 +484,7 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
         descriptionArabic: input.descriptionArabic ?? null,
         price: input.price,
         available: true,
+        image: null,
         position: nextPosition(siblings),
       };
 
@@ -496,6 +497,17 @@ export function createMemoryStore(options: { shared?: boolean } = {}): Store {
       if (!item) notFound("menu item");
 
       Object.assign(item, changes);
+      return clone(item);
+    },
+
+    async setItemImage(restaurantId, id, image) {
+      const item = data.items.find(
+        (i) => i.id === id && i.restaurantId === restaurantId,
+      );
+
+      if (!item) notFound("menu item");
+
+      item.image = image;
       return clone(item);
     },
 

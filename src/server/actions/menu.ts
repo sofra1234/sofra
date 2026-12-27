@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import {
   checkMenuImage,
   formatSize,
+  maxDishImageBytes,
   maxMenuImageBytes,
 } from "@/domain/menu/image";
 import { parseMoneyInput } from "@/domain/money";
@@ -283,4 +284,81 @@ export async function removeMenuImage(
 
   revalidatePath("/app/menu");
   return success("Menu image removed.");
+}
+
+/**
+ * Stores a photograph of one dish.
+ *
+ * Same byte-level check as the menu card, with a tighter cap: a branch
+ * has one card but can have a hundred dishes, and all of them sit in
+ * memory until there is an object store.
+ */
+export async function uploadItemImage(
+  _previous: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  const id = text(form, "id");
+  const file = form.get("image");
+
+  if (!id) {
+    return failure("Which dish?");
+  }
+
+  if (!(file instanceof File) || file.size === 0) {
+    return failure("Choose a photo first.", "image");
+  }
+
+  // Refuse before reading, so an oversized upload is never pulled into
+  // memory just to be told it was too big.
+  if (file.size > maxDishImageBytes) {
+    return failure(
+      `That photo is ${formatSize(file.size)}. The limit is ${formatSize(maxDishImageBytes)}.`,
+      "image",
+    );
+  }
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const checked = checkMenuImage(bytes, maxDishImageBytes);
+
+  if (!checked.ok) {
+    return failure(checked.reason, "image");
+  }
+
+  try {
+    const { restaurant } = await requirePermission("manageMenu");
+
+    await (await getStore()).setItemImage(restaurant.id, id as MenuItemId, {
+      dataUrl: `data:${checked.contentType};base64,${Buffer.from(bytes).toString("base64")}`,
+      contentType: checked.contentType,
+      byteSize: bytes.length,
+      uploadedAt: new Date(),
+    });
+  } catch (error) {
+    return fromThrown(error, "Could not save the photo.");
+  }
+
+  revalidatePath("/app/menu");
+  return success("Photo saved.");
+}
+
+/** Removes a dish's photograph. */
+export async function removeItemImage(
+  _previous: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  const id = text(form, "id");
+
+  if (!id) {
+    return failure("Which dish?");
+  }
+
+  try {
+    const { restaurant } = await requirePermission("manageMenu");
+    await (await getStore()).setItemImage(restaurant.id, id as MenuItemId, null);
+  } catch (error) {
+    return fromThrown(error, "Could not remove the photo.");
+  }
+
+  revalidatePath("/app/menu");
+  return success("Photo removed.");
 }

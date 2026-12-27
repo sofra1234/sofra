@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 
+import { DishPhoto } from "@/components/dashboard/DishPhoto";
 import { ActionMessage, Field, SubmitButton } from "@/components/dashboard/Form";
 import type { Branch, MenuCategory, MenuItem } from "@/domain/tenancy/types";
 import {
@@ -211,7 +212,9 @@ function ItemRow({
           </div>
         </form>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3">
+          <DishPhoto itemId={item.id} itemName={item.name} image={item.image} />
+
           <div className="min-w-[10rem] flex-1">
             <p className="font-medium text-brand-forest">
               {item.name}
@@ -221,7 +224,7 @@ function ItemRow({
                 </span>
               ) : null}
               {item.available ? null : (
-                <span className="ms-2 rounded-full bg-critical/10 px-2 py-0.5 text-xs font-normal text-critical">
+                <span className="ms-2 bg-critical px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-brand-ivory">
                   Unavailable
                 </span>
               )}
@@ -232,7 +235,7 @@ function ItemRow({
           </div>
 
           <p
-            className={`numeric rounded-full px-2.5 py-1 font-medium tabular-nums ${
+            className={`numeric px-2.5 py-1 font-medium tabular-nums ${
               item.available
                 ? "bg-brand-forest/5 text-brand-forest"
                 : "bg-brand-limestone text-ink-subtle line-through"

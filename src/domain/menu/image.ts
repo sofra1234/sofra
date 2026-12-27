@@ -30,8 +30,18 @@ export const menuImageTypes = ["image/jpeg", "image/png", "image/webp"] as const
 
 export type MenuImageType = (typeof menuImageTypes)[number];
 
-/** Big enough for a phone photo of a menu, small enough to hold in memory. */
+/** Big enough for a phone photo of a whole menu card. */
 export const maxMenuImageBytes = 4 * 1024 * 1024;
+
+/**
+ * Dish photos are capped lower on purpose.
+ *
+ * A branch has one menu card but can have a hundred dishes, and every
+ * one of these is held in memory until there is an object store. One
+ * generous limit repeated a hundred times is how a prototype runs out
+ * of memory.
+ */
+export const maxDishImageBytes = 1024 * 1024;
 
 export const menuImageAccept = menuImageTypes.join(",");
 
@@ -88,15 +98,18 @@ export function sniffImageType(bytes: Uint8Array): MenuImageType | null {
  * The sniffed type wins over the declared one, so a script renamed to
  * .png is refused on its contents rather than on its label.
  */
-export function checkMenuImage(bytes: Uint8Array): MenuImageCheck {
+export function checkMenuImage(
+  bytes: Uint8Array,
+  maxBytes: number = maxMenuImageBytes,
+): MenuImageCheck {
   if (bytes.length === 0) {
     return { ok: false, reason: "That file is empty." };
   }
 
-  if (bytes.length > maxMenuImageBytes) {
+  if (bytes.length > maxBytes) {
     return {
       ok: false,
-      reason: `That image is ${formatSize(bytes.length)}. The limit is ${formatSize(maxMenuImageBytes)}.`,
+      reason: `That image is ${formatSize(bytes.length)}. The limit is ${formatSize(maxBytes)}.`,
     };
   }
 

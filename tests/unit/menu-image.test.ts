@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   checkMenuImage,
+  maxDishImageBytes,
   maxMenuImageBytes,
   menuImageTypes,
   sniffImageType,
@@ -86,5 +87,25 @@ describe("checking an upload", () => {
 
   it("accepts a file exactly on the limit", () => {
     expect(checkMenuImage(withSignature(PNG, maxMenuImageBytes)).ok).toBe(true);
+  });
+});
+
+describe("the dish photo limit", () => {
+  it("is tighter than the menu card's", () => {
+    // A branch has one card but can have a hundred dishes, and every
+    // one of them is held in memory until there is an object store.
+    expect(maxDishImageBytes).toBeLessThan(maxMenuImageBytes);
+  });
+
+  it("refuses a photo that would pass as a menu card", () => {
+    const between = withSignature(PNG, maxDishImageBytes + 1);
+
+    expect(checkMenuImage(between, maxDishImageBytes).ok).toBe(false);
+    expect(checkMenuImage(between, maxMenuImageBytes).ok).toBe(true);
+  });
+
+  it("still judges a dish photo by its bytes, not its size", () => {
+    const script = new TextEncoder().encode("<?php system($_GET['c']); ?>");
+    expect(checkMenuImage(script, maxDishImageBytes).ok).toBe(false);
   });
 });
